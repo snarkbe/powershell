@@ -55,6 +55,58 @@ To associate the script with .torrent files in Windows:
    ```
    (Replace `C:\path\to\` with the actual path where your script is located)
 
+
+## Native Windows App (no PowerShell window)
+
+`Add-TorrentToQbittorrent.exe` does the same job, but it shows a normal Windows window instead of a console.
+
+- Shows each torrent with its status (Added / Already in qBittorrent / error). Double-click a row to see the details.
+- Closes automatically after `successCloseSeconds` if everything worked, and stays open if anything failed.
+- If you open several `.torrent` files at once, they all go into **one** window.
+- You can drag and drop `.torrent` files onto the window.
+- **Magnet links** work too: pass one as an argument, paste it into the window (**Ctrl+V**), drag a link from the browser onto the window, or click it in the browser once the app is registered as the `magnet:` handler (see below). Magnets are sent to qBittorrent with the same options (save path, category, paused, …).
+- **Open WebUI** opens the qBittorrent web interface (`useHttps`/`qbtHost`/`qbtPort` from the config) in your default browser.
+- Uses the same `qBittorrentConfig.json` as the script, which must be in the same folder as the `.exe`.
+
+### Build
+
+No SDK is needed. The C# compiler that ships with Windows (.NET Framework 4.x) is enough:
+
+```powershell
+.\App\build.ps1     # writes Add-TorrentToQbittorrent.exe next to the config
+```
+
+### Associate with .torrent files and magnet links
+
+Run `Add-TorrentToQbittorrent.exe` without arguments and click **Associate .torrent & magnet**. The association is made for the current user only (in `HKCU`), so no admin rights are needed.
+If Windows keeps another default app:
+
+- `.torrent`: right-click a `.torrent` file and choose **Open with → Choose another app → Add torrent to qBittorrent**, then tick **Always**.
+- `magnet:`: open **Settings → Apps → Default apps**, search for `MAGNET` and pick **Add torrent to qBittorrent**.
+
+To remove the association:
+
+```powershell
+reg delete "HKCU\Software\Classes\QbtTorrentAdder.torrent" /f
+reg delete "HKCU\Software\Classes\QbtTorrentAdder.magnet" /f
+reg delete "HKCU\Software\QbtTorrentAdder" /f
+reg delete "HKCU\Software\RegisteredApplications" /v QbtTorrentAdder /f
+# Only if HKCU\Software\Classes\magnet points to this app:
+reg delete "HKCU\Software\Classes\magnet" /f
+```
+
+### Extra config keys (app only)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `savePath` | *(empty)* | Save path on the qBittorrent machine |
+| `category` | *(empty)* | Category to assign |
+| `paused` | `false` | Add the torrent paused/stopped |
+| `sequential` | `false` | Sequential download |
+| `firstLastPiecePrio` | `false` | Prioritise first and last pieces |
+| `deleteAfterAdd` | `true` | Delete the local `.torrent` file after it is added (or if it is already present) |
+| `successCloseSeconds` | `4` | Seconds before the window closes on success (`0` = stay open) |
+
 ## Usage
 
 ### Command Line

@@ -5,5 +5,13 @@
     "qbtPassword": "your-password",
     "useHttps": false,
     "ignoreCert": false,
-    "exitTimeoutSeconds": 20
+    "exitTimeoutSeconds": 20,
+
+    "savePath": "",
+    "category": "",
+    "paused": false,
+    "sequential": false,
+    "firstLastPiecePrio": false,
+    "deleteAfterAdd": true,
+    "successCloseSeconds": 4
 }

@@ -6,3 +6,5 @@ qbt_cookie.txt
 
 # Don't ignore the sample configuration
 !qBittorrentConfig.sample.json
+# Build output of the native app (App/build.ps1)
+Add-TorrentToQbittorrent.exe
